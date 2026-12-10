@@ -1,14 +1,17 @@
 ---
 name: search-api-playbook
-description: Biweekly living LLM Search API & Grounding playbook brewed by SEO.Beer (batch v2026.W48). Use when integrating OpenAI Web Search, Anthropic Web Search, Google Gemini Grounding, Perplexity Sonar, Bing Grounding, Tavily, or Exa in AI apps and agents.
-version: 2026.W48
-updated: 2026-11-24
-source: https://seo.beer/skills/search-api-playbook/SKILL.md
+description: Biweekly living LLM Search API, Grounding & Search Console telemetry playbook brewed by SEO.Beer (batch v2026.W50). Use when integrating OpenAI Web Search, Anthropic Web Search, Google Gemini Grounding, Perplexity Sonar, GSC Search Analytics API, Tavily, or Exa in AI apps and agents.
+license: MIT
+metadata:
+  author: "SEO.Beer"
+  version: "2026.W50"
+  updated: "2026-12-10"
+  source: "https://seo.beer/skills/search-api-playbook/SKILL.md"
 ---
 
-# LLM Search API Playbook (Batch v2026.W48 · SEO.Beer)
+# LLM Search API Playbook (Batch v2026.W50 · SEO.Beer)
 
-> Practical engineering & compliance guide updated biweekly as model vendors change search tool schemas, citation rules, and pricing.
+> Practical engineering & compliance guide updated biweekly as model vendors and search platforms change tool schemas, citation rules, and pricing.
 
 ## 1. Provider Selection Matrix
 | Provider / Tool | Best Use Case | Mandatory Attribution / Compliance | Key Cost / Quality Controls |
@@ -19,16 +22,14 @@ source: https://seo.beer/skills/search-api-playbook/SKILL.md
 | **Perplexity Sonar API** | Fast single-call search + synthesis with citations | Display returned `citations[]` array | Set `search_recency_filter` and `search_domain_filter` |
 | **Tavily / Exa / Serper** | Custom RAG pipelines needing raw snippets/SERPs | Respect source robots/terms; do not mirror full copyrighted bodies | Cache by normalized query + TTL; cap `max_results` to 5–8 |
 
-## 2. Production Guardrails
-- **Separate query routing from generation**: Only invoke paid web search when the prompt requires post-cutoff facts, live prices, docs, or recent news.
-- **Deduplicate & cache**: Normalize queries and cache search tool responses for 5–30 minutes (or longer for reference docs) to cut repeat spend by 40–70%.
-- **Treat search snippets as untrusted input**: Fence external snippets clearly in system prompts so prompt injections embedded in web pages cannot trigger tool abuse.
-- **Domain allowlists for high-stakes verticals**: For technical docs, SEO/GEO rules, finance, or medical queries, restrict search tools to authoritative official domains whenever possible.
+## 2. Search Console API Telemetry Nuances (Dec 2026)
+- **`generativeAi` Search Appearance Filter**: Available in GSC Search Analytics API (data back to `2026-05-18`), returning clicks, impressions, and CTR for AI Overviews / AI Mode—**however, query dimensions and average position are intentionally omitted**. Guard dashboard schemas against null/unsupported dimension combinations.
+- **`brandedClassification`**: Supported in late-2026 GSC API queries to segment branded vs. non-branded organic demand cleanly without brittle regex lists.
 
-## 3. Compliance Anti-Patterns to Avoid
-- Stripping out `url_citation` or Gemini `renderedContent` chips before displaying grounded answers to end users.
-- Running unbounded agent loops with `web_search` enabled and no `max_uses` / budget circuit breaker.
-- Using web search APIs to bulk-scrape third-party publisher articles into a competing clone database.
+## 3. Production Guardrails & Anti-Patterns
+- **Separate query routing from generation**: Only invoke paid web search when the prompt requires post-cutoff facts, live prices, docs, or recent news; cache normalized queries for 5–30 minutes.
+- **Treat search snippets as untrusted input**: Fence external snippets clearly so indirect prompt injections embedded in web pages cannot trigger tool abuse.
+- **Never strip mandatory attribution**: Never hide `url_citation` links or Gemini `renderedContent` chips, never run unbounded agent loops without `max_uses` / budget circuit breakers, and never use search APIs to bulk-clone publisher sites.
 
 ## 4. Staying Current
 Call SEO.Beer MCP `seobeer_get_policy_delta` (filter `vendor: "OpenAI"`, `"Anthropic"`, `"Google"`, or `"Perplexity"`) or `seobeer_check_rules` (`topic: "search-api"`) whenever upgrading search SDKs.

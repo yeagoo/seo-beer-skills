@@ -1,34 +1,89 @@
 {
   "schemaVersion": 1,
   "publisher": "SEO.Beer",
-  "batchVersion": "2026.W48",
+  "batchVersion": "2026.W50",
   "cadence": "biweekly",
-  "publishedAt": "2026-11-24",
-  "nextBatch": "2026.W50",
+  "publishedAt": "2026-12-10",
+  "nextBatch": "2026.W52",
   "repository": "https://github.com/yeagoo/seo-beer-skills",
   "installCommand": "npx skills add yeagoo/seo-beer-skills",
   "mcpEndpoint": "https://seo.beer/api/mcp",
   "mcpManifest": "https://seo.beer/.well-known/mcp.json",
+  "agentSkillsDiscovery": "https://seo.beer/.well-known/agent-skills/index.json",
   "skills": [
     {
+      "slug": "seobeer-seo",
+      "version": "2026.W50",
+      "updatedAt": "2026-12-10",
+      "category": "technical-seo",
+      "tags": [
+        "Flagship SEO",
+        "pSEO Guardrails",
+        "Deindexing Defense",
+        "Agentic Browsing",
+        "GSC 2026"
+      ],
+      "title": {
+        "en": "SEO.Beer Flagship Technical & Programmatic SEO",
+        "zh": "SEO.Beer 旗舰全栈与程序化 SEO 护栏"
+      },
+      "summary": {
+        "en": "End-to-end 2026 technical SEO, pre-launch & programmatic SEO (pSEO) anti-deindexing guardrails (separating official rules from falsifiable starting hypotheses), 18-crawler WAF governance, Agentic Browsing readiness, and Core/Spam Update forensics.",
+        "zh": "SEO.Beer 旗舰级 2026 全栈技术 SEO 技能：集成新站/老域名与程序化 SEO（pSEO）8 项防清退护栏（明确区分官方政策与可证伪初始假设）、18 爬虫 WAF 治理、Agentic Browsing 就绪度与算法诊断。"
+      },
+      "urls": {
+        "en": "https://seo.beer/skills/seobeer-seo/SKILL.md",
+        "zh": "https://seo.beer/zh/skills/seobeer-seo/SKILL.md",
+        "api": "https://seo.beer/api/v1/skills/seobeer-seo"
+      },
+      "changelog": {
+        "en": {
+          "added": [
+            "Launched flagship seobeer-seo combining official Search policies, P0→P2 audit triage, and falsifiable pSEO cohort starting hypotheses (n=11 postmortems)",
+            "Added Dec 2026 Spam Update link-neutralization diagnostics, CDN migration hostload spike warnings, and Lighthouse AGENTIC_BROWSING X/N fraction rule"
+          ],
+          "updated": [
+            "Integrated GSC Dec 1, 2026 Search generative AI reporting, brandedClassification, and Dec 7 HTTP 403 crawl alert checks",
+            "Cross-linked companion GEO Casa skill (geocasa-geo at https://geo.casa/skills/) for 5-tier evidence grading & AI citation architecture"
+          ],
+          "deprecated": [
+            "Flagged unthrottled day-1 500+ URL pSEO sitemap dumps and unreviewed 5+ locale AI translation fan-outs as high-risk launch anti-patterns"
+          ]
+        },
+        "zh": {
+          "added": [
+            "首发旗舰级 seobeer-seo 技能：整合官方搜索政策、P0→P2 分级审计流与基于 11 站点复盘样本的可证伪 pSEO 分批初始假设",
+            "新增 2026 年 12 月反垃圾更新外链清零诊断、CDN 迁移 hostload 激增防护及 Lighthouse AGENTIC_BROWSING X/N 分数规范"
+          ],
+          "updated": [
+            "同步 GSC 12 月 1 日 Search generative AI 报告、brandedClassification 与 12 月 7 日 HTTP 403 抓取告警核查",
+            "联动姊妹站 GEO Casa 旗舰技能（geocasa-geo · https://geo.casa/zh-cn/skills/）实现 SEO 基建与 GEO 证据分级的无重叠协同"
+          ],
+          "deprecated": [
+            "将首日一次性倾倒 500+ 程序化 URL 及未经人工审校批量铺开 5+ AI 翻译语种标记为高危上线反模式"
+          ]
+        }
+      }
+    },
+    {
       "slug": "technical-seo-live",
-      "version": "2026.W48",
-      "updatedAt": "2026-11-24",
+      "version": "2026.W50",
+      "updatedAt": "2026-12-10",
       "category": "technical-seo",
       "tags": [
         "Google Core Update",
         "Structured Data",
         "SSR",
         "IndexNow",
-        "Spam Policy"
+        "CDN Migration"
       ],
       "title": {
         "en": "Technical SEO Live",
         "zh": "技术 SEO 活体实践"
       },
       "summary": {
-        "en": "Biweekly living technical SEO playbook synced to Google Search Central doc diffs, retired schema types, rendering rules, spam FAQs, and IndexNow.",
-        "zh": "每两周同步 Google Search Central 文档变更、废弃结构化数据、SSR 渲染边界、反垃圾 FAQ 与 IndexNow 的可执行技术 SEO 技能。"
+        "en": "Biweekly living technical SEO playbook synced to Google Search Central doc diffs, Dec 2026 Aggregator/Carousel schemas, CDN hostload rules, spam FAQs, and IndexNow.",
+        "zh": "每两周同步 Google Search Central 文档变更、12 月聚合商/轮播结构化数据、CDN 迁移 hostload 护栏、反垃圾 FAQ 与 IndexNow 的可执行技术 SEO 技能。"
       },
       "urls": {
         "en": "https://seo.beer/skills/technical-seo-live/SKILL.md",
@@ -38,52 +93,52 @@
       "changelog": {
         "en": {
           "added": [
-            "Added back-button hijacking anti-spam audit rule from Google's Nov 2026 Spam Policy FAQ",
-            "Added 12 newly documented Google crawlers & Google-Agent verification checks"
+            "Added Dec 3–4, 2026 Google Aggregator & Supplier guidelines and Ecosystem Carousel (ItemList) structured data checks",
+            "Added Nov 2026 CDN migration cold-cache Googlebot hostload spike safeguard and Dec 7 GSC HTTP 403 crawl alert check"
           ],
           "updated": [
-            "Updated Search Console Data Feed validation guidance following Nov 2026 doc removal",
+            "Updated Search Console Data Feed validation guidance (Merchant Center Next APIs) & Dec 2026 Spam Update link-spam notes",
             "Tightened SSR HTML-first checklist for zero-JS AI search fetchers"
           ],
           "deprecated": [
-            "Deprecated HowTo, SpecialAnnouncement, CourseInfo, ClaimReview & LearningVideo rich result templates"
+            "Flagged cleanup for markup maintained solely for retired Google Search rich-result features (HowTo, SpecialAnnouncement, CourseInfo, ClaimReview, LearningVideo)"
           ]
         },
         "zh": {
           "added": [
-            "新增 Google 2026 年 11 月反垃圾 FAQ 中的后退键劫持（back-button hijacking）审查项",
-            "补充 Google 新披露的 12 类官方爬虫与 Google-Agent 验证检查"
+            "新增 Google 2026 年 12 月 3–4 日聚合商与供应商通用规范及生态轮播（ItemList）结构化数据核查项",
+            "新增 11 月 CDN 迁移冷缓存 Googlebot hostload 激增防护与 12 月 7 日 GSC HTTP 403 抓取告警排查"
           ],
           "updated": [
-            "同步 2026 年 11 月 Google 文档移除旧版 Data Feed 验证规则后的替代方案",
+            "同步旧版 Data Feed 验证移除后的 Merchant Center Next 迁移路径及 12 月反垃圾更新外链清零说明",
             "强化面向无 JS 执行能力 AI 爬虫的首屏 SSR HTML 核查清单"
           ],
           "deprecated": [
-            "标记废弃 HowTo、SpecialAnnouncement、CourseInfo、ClaimReview 等已下线富结果 Schema"
+            "标记清理仅针对已下线 Google 搜索富结果特性（HowTo、SpecialAnnouncement、CourseInfo、ClaimReview 等）维护的冗余标记"
           ]
         }
       }
     },
     {
       "slug": "geo-ai-search",
-      "version": "2026.W48",
-      "updatedAt": "2026-11-24",
+      "version": "2026.W50",
+      "updatedAt": "2026-12-10",
       "category": "geo",
       "tags": [
         "GEO",
         "AI Overviews",
         "AI Mode",
         "ChatGPT Search",
-        "Perplexity",
-        "llms.txt"
+        "GSC GenAI",
+        "China GEO"
       ],
       "title": {
         "en": "GEO & AI Search Optimization",
         "zh": "GEO 与 AI 搜索引用优化"
       },
       "summary": {
-        "en": "Evidence-backed Generative Engine Optimization (GEO) rules for Google AI Overviews / AI Mode, ChatGPT Search, Perplexity, Claude Search, and Chinese AI search engines.",
-        "zh": "基于实证数据的 GEO 优化技能：覆盖 Google AI Overviews / AI Mode、ChatGPT Search、Perplexity、Claude Search 及中文 AI 搜索引用机制。"
+        "en": "Evidence-backed Generative Engine Optimization (GEO) rules synced with GSC Dec 2026 GenAI telemetry, myth-free content structure, Chinese AI search compliance, and GEO Casa.",
+        "zh": "基于实证证据的 GEO 优化技能：同步 GSC 2026 年 12 月 GenAI 报表与排除机制、去伪存真的引用结构、中文生态闭环合规，并与 GEO Casa 深度联动。"
       },
       "urls": {
         "en": "https://seo.beer/skills/geo-ai-search/SKILL.md",
@@ -93,52 +148,52 @@
       "changelog": {
         "en": {
           "added": [
-            "Added Google AI Mode 'Dive deeper' citation formatting & UGC/community proof patterns",
-            "Added Chinese AI Search GEO checklist (Baidu AI Search, DeepSeek, Yuanbao, Qwen)"
+            "Added GSC Dec 1, 2026 'Search generative AI' filter, Settings › Search generative AI exclusion, and googsrc=ai-uk referral tracking",
+            "Added China CAC April 2026 anti-data-poisoning & mandatory Sept 2025 AI content labeling compliance guardrails"
           ],
           "updated": [
-            "Clarified /llms.txt role: agent tool/skill discovery map, not a search ranking factor",
-            "Refined answer-first chunk structure (40–80 word verifiable lead + structured comparison tables)"
+            "Synced claim-check discipline with GEO Casa (geocasa-geo): debunked artificial chunking myths while preserving clear answer-first HTML tables",
+            "Clarified /llms.txt role as an agent/skill discovery map rather than a proven search citation lever"
           ],
           "deprecated": [
-            "Removed myth that adding keyword-stuffed llms-full.txt dumps improves ChatGPT or Google AIO citations"
+            "Deprecated third-party 'Google AI rank position' vanity metrics and mass third-party brand-seeding spam"
           ]
         },
         "zh": {
           "added": [
-            "新增 Google AI Mode “Dive deeper” 引用结构与社区/一手实证加权建议",
-            "新增中文 AI 搜索（百度 AI 搜索、DeepSeek、腾讯元宝、通义千问）GEO 适配清单"
+            "新增 GSC 2026 年 12 月 1 日 Search generative AI 报告、站点级排除开关及 googsrc=ai-uk 英国 AI Mode 归因参数",
+            "新增中国网信办 2026 年 4 月打击“AI 数据投毒”专项治理与 2025 年 9 月 AI 生成内容显式/隐式双标识合规护栏"
           ],
           "updated": [
-            "明确 /llms.txt 仅用于 Agent 工具与 Skills 发现，并非搜索排名因子",
-            "细化 RAG 友好型内容结构（40–80 字首段结论 + 干净 HTML 对比表 + 版本核验时间戳）"
+            "与姊妹站 GEO Casa（geocasa-geo）对齐证据分级：破除“为 AI 强行切碎改写文案”误区，聚焦结论前置与原生 HTML 数据表",
+            "明确 /llms.txt 仅作 Agent 工具与技能导航索引，而非已证实的搜索排名或引用捷径"
           ],
           "deprecated": [
-            "移除“堆砌全站文章到 llms-full.txt 能提升引用率”的伪命题（反而助长整站抄袭）"
+            "废弃第三方工具伪造的“Google AI 平均排名位次”指标及批量铺发软文的品牌投喂套路"
           ]
         }
       }
     },
     {
       "slug": "ai-crawlers-policy",
-      "version": "2026.W48",
-      "updatedAt": "2026-11-24",
+      "version": "2026.W50",
+      "updatedAt": "2026-12-10",
       "category": "crawlers",
       "tags": [
         "robots.txt",
         "OAI-SearchBot",
-        "GPTBot",
-        "Claude-SearchBot",
+        "Google-Agent",
         "Google-Extended",
-        "Cloudflare WAF"
+        "Cloudflare WAF",
+        "Web Bot Auth"
       ],
       "title": {
         "en": "AI Crawlers & robots.txt Policy",
         "zh": "AI 爬虫与 robots.txt 治理策略"
       },
       "summary": {
-        "en": "Verified 17-bot robots.txt & WAF governance skill separating Search/Citation crawlers from AI model training crawlers and live user fetchers.",
-        "zh": "覆盖 17 个官方核验爬虫 Token 的 robots.txt 与 WAF 治理技能，精准拆分搜索引用、模型训练与用户实时抓取三类流量。"
+        "en": "Verified 18-bot robots.txt & WAF governance skill separating Search/Citation crawlers, AI training tokens (robots-only vs HTTP UA), and user-triggered agents.",
+        "zh": "覆盖 18 个官方核验爬虫 Token 的 robots.txt 与 WAF 治理技能，精准拆分搜索引用爬虫、模型训练控制 Token 与用户触发型 Agent。"
       },
       "urls": {
         "en": "https://seo.beer/skills/ai-crawlers-policy/SKILL.md",
@@ -148,52 +203,52 @@
       "changelog": {
         "en": {
           "added": [
-            "Added Perplexity-User robots.txt non-compliance warning and WAF fallback guidance",
-            "Added Baiduspider optional block for bilingual/Chinese sites"
+            "Added Google-Agent (user-triggered-agents.json + Web Bot Auth https://agent.bot.goog) bringing the verified matrix to 18 tokens",
+            "Added WAF lint rule preventing Google-Extended & Applebot-Extended from being matched as HTTP User-Agent headers + Dec 7 GSC 403 alert safeguard"
           ],
           "updated": [
-            "Verified all 17 robots.txt tokens against official Google, Bing, OpenAI, Anthropic, Perplexity, Apple, Meta, and Amazon docs",
+            "Verified all 18 tokens against official Google, Bing, OpenAI, Anthropic, Perplexity, Apple, Meta, Amazon, and Baidu specs",
             "Linked directly to deterministic MCP tools seobeer_audit_robots_txt and seobeer_generate_robots_txt"
           ],
           "deprecated": [
-            "Removed conflated 'block all AI bots' templates that accidentally blocked OAI-SearchBot & Claude-SearchBot"
+            "Removed conflated 'block all AI bots' WAF/robots templates that accidentally blocked OAI-SearchBot & PerplexityBot"
           ]
         },
         "zh": {
           "added": [
-            "新增 Perplexity-User 不遵守 robots.txt 的风险提示与 WAF/鉴权兜底建议",
-            "为中英双语站点补充 Baiduspider 可选策略模板"
+            "新增 Google-Agent（user-triggered-agents.json + Web Bot Auth 签名核验），官方核验矩阵扩充至 18 个 Token",
+            "新增禁止在 WAF HTTP User-Agent 规则中匹配 Google-Extended / Applebot-Extended 的检测项及 12 月 7 日 GSC 403 误封防护"
           ],
           "updated": [
-            "全量核验 17 个官方爬虫 Token（Google、Bing、OpenAI、Anthropic、Perplexity、Apple、Meta、Amazon、Baidu）",
+            "全量复核 18 个官方爬虫 Token（Google、Bing、OpenAI、Anthropic、Perplexity、Apple、Meta、Amazon、Baidu）",
             "直接联动可执行 MCP 工具 seobeer_audit_robots_txt 与 seobeer_generate_robots_txt"
           ],
           "deprecated": [
-            "废弃将 OAI-SearchBot / Claude-SearchBot 与训练爬虫一刀切封禁的旧模板"
+            "废弃将 OAI-SearchBot / PerplexityBot 与训练爬虫一刀切封禁的旧 WAF/robots 模板"
           ]
         }
       }
     },
     {
       "slug": "search-api-playbook",
-      "version": "2026.W48",
-      "updatedAt": "2026-11-24",
+      "version": "2026.W50",
+      "updatedAt": "2026-12-10",
       "category": "search-api",
       "tags": [
         "OpenAI Web Search",
         "Anthropic Web Search",
         "Gemini Grounding",
         "Perplexity Sonar",
-        "Tavily",
-        "Exa"
+        "GSC API",
+        "Tavily"
       ],
       "title": {
         "en": "LLM Search API Playbook",
         "zh": "大模型 Search API 实战手册"
       },
       "summary": {
-        "en": "Up-to-date integration, attribution compliance, cost control, and fallback architecture for OpenAI, Anthropic, Gemini Grounding, Perplexity Sonar, and search APIs.",
-        "zh": "紧跟模型厂商最新 Search API 策略变更：覆盖 OpenAI、Anthropic、Gemini Grounding、Perplexity Sonar 与第三方搜索接口的合规、控本与容灾实践。"
+        "en": "Up-to-date integration, attribution compliance, cost control, and GSC API telemetry rules for OpenAI, Anthropic, Gemini Grounding, Perplexity Sonar, and search APIs.",
+        "zh": "紧跟模型厂商最新 Search API 与 GSC API 变更：覆盖 OpenAI、Anthropic、Gemini Grounding、Perplexity Sonar 与第三方搜索接口的合规、控本与遥测实践。"
       },
       "urls": {
         "en": "https://seo.beer/skills/search-api-playbook/SKILL.md",
@@ -203,12 +258,12 @@
       "changelog": {
         "en": {
           "added": [
-            "Added Anthropic web_search max_uses & allowed_domains/blocked_domains cost-guard pattern",
-            "Added Google Gemini Grounding mandatory Search Suggestions chip (renderedContent) compliance rule"
+            "Added Google Search Console API Dec 2026 generativeAi & brandedClassification query constraints (no query/position breakdown on generativeAi)",
+            "Added indirect prompt-injection fencing & domain allowlist patterns for high-stakes verticals"
           ],
           "updated": [
-            "Updated OpenAI Responses API web_search context-size tuning (low/medium/high) & url_citation rendering",
-            "Added multi-provider fallback matrix (Native LLM Search vs. Tavily / Exa / Serper)"
+            "Verified OpenAI Responses API web_search url_citation rules, Anthropic max_uses/domain filters, and Gemini Grounding renderedContent chip compliance",
+            "Updated multi-provider caching & cost circuit-breaker matrix for late-2026 SDKs"
           ],
           "deprecated": [
             "Deprecated legacy Chat Completions search-preview workarounds where Responses API web_search is supported"
@@ -216,12 +271,12 @@
         },
         "zh": {
           "added": [
-            "新增 Anthropic web_search 的 max_uses 与域名过滤控本模式",
-            "补充 Google Gemini Grounding 强制展示搜索建议组件（renderedContent）的合规要点"
+            "新增 Google Search Console API 2026 年 12 月 generativeAi 与 brandedClassification 字段规范（注意 generativeAi 暂不支持词级与平均排名维度）",
+            "强化联网搜索摘要防间接提示词注入（Indirect Prompt Injection）隔离与高风险行业域名白名单模式"
           ],
           "updated": [
-            "更新 OpenAI Responses API web_search 的 search_context_size 档位调优与 url_citation 渲染规范",
-            "完善原生模型搜索 vs Tavily / Exa / Serper 的选型与降级矩阵"
+            "复核 OpenAI Responses API url_citation 展示、Anthropic max_uses 域名过滤及 Gemini Grounding renderedContent 芯片强制合规条款",
+            "更新多厂商查询归一化缓存与预算熔断矩阵"
           ],
           "deprecated": [
             "在已支持 Responses API web_search 的场景中弃用旧版 search-preview 临时绕路方案"
