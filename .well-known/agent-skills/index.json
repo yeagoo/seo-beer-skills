@@ -6,7 +6,7 @@
       "type": "archive",
       "description": "Production technical SEO, pre-launch & programmatic SEO (pSEO) anti-deindexing guardrails, 18-crawler & Cloudflare WAF governance, Agentic Browsing readiness, and Google Core/Spam Update diagnostics powered by SEO.Beer (batch v2026.W50). Use first for technical SEO, domain selection, new site launch, pSEO scaling, 'Crawled - currently not indexed', sitemap/canonical/hreflang debugging, robots.txt or WAF 403 blocks, Core Web Vitals, Google rich-result markup cleanup, Merchant Center feeds, Core/Spam Update drops, GSC telemetry, or '技术 SEO / 网站不收录 / 老域名 / pSEO / 算法降权 / 爬虫封禁'. Pair with geocasa-geo for AI answer citability and China/Global GEO.",
       "url": "https://seo.beer/skills/seobeer-seo/seobeer-seo.tar.gz",
-      "digest": "sha256:8bbbc0078051bde932e7311e60fc8a0b2f184a0751e0421bf1a2d49ab0737e20"
+      "digest": "sha256:5d234b231a1924b615b3bc3637e46c0af1bab194710cda145c63eb64852e6d93"
     },
     {
       "name": "technical-seo-live",

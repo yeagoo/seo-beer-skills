@@ -66,9 +66,9 @@ def _connect_verified_public_socket(host: str, port: int, timeout: float | None)
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
-        raise UnsafeTargetError(f"DNS resolution failed for {host}: {exc}") from exc
+        raise OSError(f"DNS resolution failed for {host}: {exc}") from exc
     if not infos:
-        raise UnsafeTargetError(f"No DNS records returned for {host}")
+        raise OSError(f"No DNS records returned for {host}")
     for info in infos:
         _validate_public_ip(info[4][0], host)
     ordered = sorted(infos, key=lambda item: 0 if item[0] == socket.AF_INET else 1)
@@ -103,15 +103,12 @@ def assert_public_http_url(raw_url: str) -> urllib.parse.SplitResult:
         raise UnsafeTargetError(f"Missing hostname in URL: {raw_url!r}")
     if host.lower() in ("localhost", "localhost.localdomain") or host.endswith(".local") or host.endswith(".internal"):
         raise UnsafeTargetError(f"Refusing internal hostname: {host}")
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
     try:
-        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
-    except socket.gaierror as exc:
-        raise UnsafeTargetError(f"DNS resolution failed for {host}: {exc}") from exc
-    if not infos:
-        raise UnsafeTargetError(f"No DNS records returned for {host}")
-    for info in infos:
-        _validate_public_ip(info[4][0], host)
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        _validate_public_ip(host, host)
     return parsed
 
 
@@ -418,21 +415,31 @@ def _compile_robots_pattern(pattern: str) -> re.Pattern[str]:
     return re.compile(regex)
 
 
+def _normalize_ua_product_token(raw_ua: str) -> str:
+    """Normalize a robots.txt User-agent value: strip version '/...', treat pure '*' as wildcard, strip trailing '*' on named tokens (e.g. 'Googlebot*' -> 'googlebot')."""
+    base = raw_ua.split("/", 1)[0].strip().lower()
+    if not base:
+        return ""
+    if base.strip("*") == "":
+        return "*"
+    return base.rstrip("*").strip()
+
+
 def _select_robots_rules_for_token(
     groups: list[tuple[list[str], list[tuple[str, str]]]],
     token: str,
 ) -> tuple[list[tuple[str, str]], bool]:
-    """RFC 9309 §2.2.1 product-token matching: longest matching non-wildcard UA token wins; merge equal-specificity groups."""
+    """RFC 9309 §2.2.1 + Google user-agent precedence: longest matching non-wildcard UA token wins; merge equal-specificity groups."""
     tl = token.lower()
     best_spec = 0
     matched_rules: list[tuple[str, str]] = []
     for agents, rules in groups:
         grp_spec = 0
         for raw_ua in agents:
-            ua = raw_ua.split("/", 1)[0].strip().lower()
+            ua = _normalize_ua_product_token(raw_ua)
             if not ua or ua == "*":
                 continue
-            # RFC 9309: product token matching is case-insensitive substring/prefix match (e.g. 'google' matches 'googlebot', 'googlebot' is longer and wins).
+            # RFC 9309 + Google spec: case-insensitive prefix match, with trailing '*' on product token ignored ('Googlebot*' == 'Googlebot').
             if ua == tl or tl.startswith(ua):
                 grp_spec = max(grp_spec, len(ua))
         if grp_spec > best_spec:
@@ -442,7 +449,7 @@ def _select_robots_rules_for_token(
             matched_rules.extend(rules)
     if best_spec > 0:
         return matched_rules, True
-    wildcard_rules = [r for agents, rules in groups if "*" in agents for r in rules]
+    wildcard_rules = [r for agents, rules in groups if any(_normalize_ua_product_token(a) == "*" for a in agents) for r in rules]
     return wildcard_rules, False
 
 
@@ -451,7 +458,7 @@ def evaluate_robots_txt(robots_body: str, tokens: tuple[str, ...], target_path: 
     cur_agents: list[str] = []
     cur_rules: list[tuple[str, str]] = []
     seen_rule = False
-    for raw_line in robots_body.splitlines():
+    for raw_line in robots_body.lstrip("\ufeff").splitlines():
         line = raw_line.split("#", 1)[0].strip()
         if not line or ":" not in line:
             continue
@@ -641,10 +648,16 @@ def run_preflight(target: str, domain_only: bool = False, samples: int = 5) -> d
             findings.append(CheckFinding("robots_txt", "WARN", f"robots.txt blocks search/citation crawlers: {', '.join(blocked_search)}.", {"search": search_map, "training": train_map, "agent": agent_map}))
         else:
             findings.append(CheckFinding("robots_txt", "PASS", "robots.txt allows all core search & AI citation crawlers.", {"search": search_map, "training": train_map, "agent": agent_map}))
-    elif rob_res.status in (401, 403) or rob_res.status >= 500:
-        findings.append(CheckFinding("robots_txt", "FAIL", f"/robots.txt returned HTTP {rob_res.status} (Google halts or restricts crawling when robots.txt returns 5xx/403 challenges).", {"status": rob_res.status}))
+    elif rob_res.status == 0:
+        findings.append(CheckFinding("robots_txt", "FAIL", f"/robots.txt unreachable due to network/TLS/timeout error ({rob_res.error or 'fetch failed'}); Google generally halts crawling when robots.txt cannot be fetched.", {"status": 0, "error": rob_res.error}))
+    elif rob_res.status == 429 or rob_res.status >= 500:
+        findings.append(CheckFinding("robots_txt", "FAIL", f"/robots.txt returned HTTP {rob_res.status} (Google treats 5xx and HTTP 429 on /robots.txt as server errors and suspends crawling).", {"status": rob_res.status}))
+    elif rob_res.status in (401, 403):
+        findings.append(CheckFinding("robots_txt", "WARN", f"/robots.txt returned HTTP {rob_res.status} (per RFC 9309 & Google's robots.txt spec, 4xx other than 429 on /robots.txt is treated as no robots restrictions, but 401/403 often signals a WAF/auth rule that may block page URLs).", {"status": rob_res.status}))
+    elif 400 <= rob_res.status < 500:
+        findings.append(CheckFinding("robots_txt", "WARN", f"/robots.txt returned HTTP {rob_res.status} (treated as allow-all by RFC 9309 & Google's spec; publish an explicit 200 OK robots.txt for crawler governance).", {"status": rob_res.status}))
     else:
-        findings.append(CheckFinding("robots_txt", "WARN", f"/robots.txt returned HTTP {rob_res.status}; publish an explicit robots.txt.", {"status": rob_res.status}))
+        findings.append(CheckFinding("robots_txt", "WARN", f"/robots.txt returned unexpected HTTP {rob_res.status}; verify direct 200 OK delivery.", {"status": rob_res.status}))
 
     # 4. Sitemap hygiene & inner sample collection
     sm_candidates = re.findall(r"(?im)^\s*sitemap:\s*(\S+)", rob_res.body if rob_res.status == 200 else "")
