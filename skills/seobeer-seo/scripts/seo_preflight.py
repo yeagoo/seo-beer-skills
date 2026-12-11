@@ -14,6 +14,7 @@ Zero third-party dependencies (Python 3.10+ stdlib only). Rejects private/loopba
 from __future__ import annotations
 
 import argparse
+import codecs
 import html.parser
 import http.client
 import ipaddress
@@ -120,7 +121,11 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
     def connect(self) -> None:
         raw_sock = _connect_verified_public_socket(self.host, self.port, self.timeout)
-        self.sock = self._context.wrap_socket(raw_sock, server_hostname=self.host)
+        try:
+            self.sock = self._context.wrap_socket(raw_sock, server_hostname=self.host)
+        except BaseException:
+            raw_sock.close()
+            raise
 
 
 class _PinnedHTTPHandler(urllib.request.HTTPHandler):
@@ -226,7 +231,12 @@ def safe_fetch(url: str, timeout: float = 18.0, user_agent: str = DEFAULT_UA) ->
                 ttfb_ms = int((time.monotonic() - t0) * 1000)
                 raw = resp.read(MAX_BYTES + 1)[:MAX_BYTES]
                 hdrs = _collect_headers(resp.headers)
-                charset = resp.headers.get_content_charset() or "utf-8"
+                raw_cs = resp.headers.get_content_charset() or "utf-8"
+                try:
+                    codecs.lookup(raw_cs)
+                    charset = raw_cs
+                except LookupError:
+                    charset = "utf-8"
                 text = raw.decode(charset, errors="replace")
                 if resp.geturl() and chain[-1] != resp.geturl():
                     chain.append(resp.geturl())
@@ -496,8 +506,11 @@ def evaluate_robots_txt(robots_body: str, tokens: tuple[str, ...], target_path: 
 
 
 def parse_sitemap_xml(xml_text: str) -> tuple[str, list[str]]:
+    cleaned = xml_text.strip()
+    if re.search(r"<!(?:DOCTYPE|ENTITY)\b", cleaned, re.I):
+        return "unsafe_xml_dtd", []
     try:
-        root = ET.fromstring(xml_text.strip())
+        root = ET.fromstring(cleaned)
     except ET.ParseError:
         return "invalid", []
     tag = root.tag.split("}")[-1].lower()
@@ -507,6 +520,15 @@ def parse_sitemap_xml(xml_text: str) -> tuple[str, list[str]]:
     if tag == "urlset":
         return "urlset", locs
     return "unknown", locs
+
+
+def _safe_fetch_discovered(raw_url: str, base_url: str, timeout: float = 10.0) -> FetchResult:
+    """Resolve and fetch a URL discovered inside remote robots.txt, XML sitemap, or HTML links without crashing the whole preflight on malformed/non-HTTP/private values."""
+    resolved = urllib.parse.urljoin(base_url, raw_url.strip())
+    try:
+        return safe_fetch(resolved, timeout=timeout)
+    except UnsafeTargetError as exc:
+        return FetchResult(resolved, resolved, 0, 0, {}, "", [], f"unsafe_or_invalid_url: {exc}")
 
 
 @dataclass
@@ -621,6 +643,8 @@ def run_preflight(target: str, domain_only: bool = False, samples: int = 5) -> d
         findings.append(CheckFinding("meta_robots", "FAIL", "Root page carries 'noindex' or 'none' in meta robots or X-Robots-Tag.", {"directives": joined_rob}))
     elif "nosnippet" in joined_rob or re.search(r"max-snippet\s*:\s*0\b", joined_rob):
         findings.append(CheckFinding("meta_robots", "WARN", "Restrictive 'nosnippet' or 'max-snippet:0' detected—blocks Google AI Overviews & AI Mode snippet grounding.", {"directives": joined_rob}))
+    elif hp.has_data_nosnippet:
+        findings.append(CheckFinding("meta_robots", "WARN", "Page contains 'data-nosnippet' HTML attribute(s)—verify key answer passages are not wrapped inside excluded containers.", {"directives": joined_rob or "default", "data_nosnippet": True}))
     else:
         findings.append(CheckFinding("meta_robots", "PASS", "No blocking noindex/nosnippet directives on root page.", {"directives": joined_rob or "default"}))
 
@@ -660,38 +684,40 @@ def run_preflight(target: str, domain_only: bool = False, samples: int = 5) -> d
         findings.append(CheckFinding("robots_txt", "WARN", f"/robots.txt returned unexpected HTTP {rob_res.status}; verify direct 200 OK delivery.", {"status": rob_res.status}))
 
     # 4. Sitemap hygiene & inner sample collection
-    sm_candidates = re.findall(r"(?im)^\s*sitemap:\s*(\S+)", rob_res.body if rob_res.status == 200 else "")
+    sm_candidates = [urllib.parse.urljoin(f"{origin}/", c) for c in re.findall(r"(?im)^\s*sitemap:\s*(\S+)", rob_res.body if rob_res.status == 200 else "")]
     if not sm_candidates:
         sm_candidates = [f"{origin}/sitemap.xml", f"{origin}/sitemap-index.xml"]
     sample_urls: list[str] = []
-    sm_res = safe_fetch(sm_candidates[0])
+    primary_sm = sm_candidates[0]
+    sm_res = _safe_fetch_discovered(primary_sm, f"{origin}/")
     if sm_res.status == 200:
         kind, locs = parse_sitemap_xml(sm_res.body)
         if kind == "index":
             broken_children = []
             slow_children = []
             for child_url in locs[:6]:
-                cr = safe_fetch(child_url, timeout=10.0)
+                cr = _safe_fetch_discovered(child_url, sm_res.final_url, timeout=10.0)
                 ck, clocs = parse_sitemap_xml(cr.body) if cr.status == 200 else ("error", [])
                 if cr.status != 200 or not clocs:
-                    broken_children.append({"url": child_url, "status": cr.status, "latency_ms": cr.ttfb_ms, "urls": len(clocs)})
+                    broken_children.append({"url": child_url, "status": cr.status, "error": cr.error, "latency_ms": cr.ttfb_ms, "urls": len(clocs)})
                 else:
                     if cr.ttfb_ms > 3000:
                         slow_children.append({"url": child_url, "latency_ms": cr.ttfb_ms, "urls": len(clocs)})
-                    sample_urls.extend(clocs[:samples])
+                    sample_urls.extend(urllib.parse.urljoin(cr.final_url, u) for u in clocs[:samples])
             if broken_children:
                 findings.append(CheckFinding("sitemap", "FAIL", f"{len(broken_children)} child sitemap(s) failed or contained 0 URLs.", {"broken": broken_children}))
             elif slow_children:
                 findings.append(CheckFinding("sitemap", "WARN", f"Sitemap index valid ({len(locs)} child sitemaps), {len(slow_children)} responded > 3s from current network.", {"slow": slow_children}))
             else:
-                findings.append(CheckFinding("sitemap", "PASS", f"Sitemap index healthy ({len(locs)} child sitemaps verified).", {"sitemap": sm_candidates[0], "children": len(locs)}))
+                findings.append(CheckFinding("sitemap", "PASS", f"Sitemap index healthy ({len(locs)} child sitemaps verified).", {"sitemap": primary_sm, "children": len(locs)}))
         elif kind == "urlset" and locs:
-            sample_urls.extend(locs[: samples * 2])
-            findings.append(CheckFinding("sitemap", "PASS", f"Sitemap urlset healthy ({len(locs)} URLs).", {"sitemap": sm_candidates[0], "url_count": len(locs)}))
+            sample_urls.extend(urllib.parse.urljoin(sm_res.final_url, u) for u in locs[: samples * 2])
+            findings.append(CheckFinding("sitemap", "PASS", f"Sitemap urlset healthy ({len(locs)} URLs).", {"sitemap": primary_sm, "url_count": len(locs)}))
         else:
-            findings.append(CheckFinding("sitemap", "FAIL", f"Sitemap '{sm_candidates[0]}' is empty or invalid XML ({kind}).", {"sitemap": sm_candidates[0]}))
+            findings.append(CheckFinding("sitemap", "FAIL", f"Sitemap '{primary_sm}' is empty or invalid XML ({kind}).", {"sitemap": primary_sm}))
     else:
-        findings.append(CheckFinding("sitemap", "WARN", f"No reachable XML sitemap at '{sm_candidates[0]}' (HTTP {sm_res.status}).", {"sitemap": sm_candidates[0], "status": sm_res.status}))
+        detail = f" ({sm_res.error})" if sm_res.status == 0 and sm_res.error else f" (HTTP {sm_res.status})"
+        findings.append(CheckFinding("sitemap", "WARN", f"No reachable XML sitemap at '{primary_sm}'{detail}.", {"sitemap": primary_sm, "status": sm_res.status, "error": sm_res.error}))
 
     # Fallback to internal anchors if sitemap had no inner pages
     if len(sample_urls) < samples:
@@ -709,7 +735,7 @@ def run_preflight(target: str, domain_only: bool = False, samples: int = 5) -> d
     all_schema_types: set[str] = set(extract_jsonld_types(hp.jsonld_blocks))
 
     for u in picked:
-        sr = safe_fetch(u, timeout=8.0)
+        sr = _safe_fetch_discovered(u, root_res.final_url, timeout=8.0)
         if sr.status != 200:
             continue
         sp = _HTMLInspector()
